@@ -1,6 +1,6 @@
 # syntax = docker/dockerfile:1
 
-FROM node:26.14.0 AS base
+FROM node:26.15.0 AS base
 
 LABEL fly_launch_runtime="Node.js"
 
