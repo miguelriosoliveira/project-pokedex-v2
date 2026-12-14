@@ -283,7 +283,7 @@ importers:
   web:
     dependencies:
       '@sentry/react':
-        specifier: ^11.26.0
+        specifier: ^11.27.0
         version: 11.27.0(react-router@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
       axios:
         specifier: ^1.22.0
@@ -332,10 +332,10 @@ importers:
         specifier: ^6.3.1
         version: 6.3.1(vite@8.4.2(@types/node@26.6.12)(esbuild@0.28.2)(jiti@2.7.0)(tsx@4.23.16)(yaml@2.9.1))
       jsdom:
-        specifier: ^31.1.0
+        specifier: ^31.2.0
         version: 31.2.0(@noble/hashes@1.8.2)
       postcss:
-        specifier: ^8.5.34
+        specifier: ^8.5.35
         version: 8.5.35
       tailwindcss:
         specifier: ^4.3.5
