@@ -12,7 +12,7 @@ interface SpriteProps extends ImgHTMLAttributes<HTMLImageElement> {
 	imgClassName?: string;
 }
 
-function PokeballLoader({ variant }: { variant: SpriteLoaderVariant }) {
+function PokeballLoader({ variant }: Readonly<{ variant: SpriteLoaderVariant }>) {
 	if (variant === 'wobble') {
 		return (
 			<svg
@@ -59,7 +59,7 @@ export function Sprite({
 	onLoad,
 	onError,
 	...props
-}: SpriteProps) {
+}: Readonly<SpriteProps>) {
 	const imgRef = useRef<HTMLImageElement>(null);
 	const [loadedSrc, setLoadedSrc] = useState<string | null>(null);
 	const [failedSrc, setFailedSrc] = useState<string | null>(null);
