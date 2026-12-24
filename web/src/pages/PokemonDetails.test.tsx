@@ -80,6 +80,16 @@ describe('PokemonDetails', () => {
 		cleanup();
 	});
 
+	it('reserves space for the hero sprite and loads it eagerly', async () => {
+		renderDetails(threeVariants);
+
+		const [heroSprite] = await screen.findAllByRole('img', { name: 'Tyrogue' });
+		expect(heroSprite).toHaveAttribute('loading', 'eager');
+		expect(heroSprite).toHaveAttribute('width', '475');
+		expect(heroSprite).toHaveAttribute('height', '475');
+		expect(heroSprite).toHaveClass('aspect-square', 'w-full');
+	});
+
 	it('shows damage taken and dealt sections', async () => {
 		renderDetails({
 			...threeVariants,

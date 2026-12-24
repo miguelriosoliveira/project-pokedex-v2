@@ -29,9 +29,14 @@ export function PokemonDetails() {
 				BACK
 			</Button>
 
-			<div className="grid justify-items-center gap-2 lg:flex lg:gap-6">
-				<div className="w-80 shrink-0 rounded-full border-2 border-black bg-white shadow-md shadow-black/70">
-					<Sprite className="w-full scale-110" name={pokemon.name} imgSrc={pokemon.sprite} />
+			<div className="grid justify-items-center gap-2 lg:flex lg:items-start lg:gap-6">
+				<div className="aspect-square w-80 max-w-full shrink-0 rounded-full border-2 border-black bg-white shadow-md shadow-black/70">
+					<Sprite
+						loading="eager"
+						className="scale-110"
+						name={pokemon.name}
+						imgSrc={pokemon.sprite}
+					/>
 				</div>
 
 				<div className="grid min-w-0 gap-3">
