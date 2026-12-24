@@ -33,7 +33,8 @@ export function PokemonDetails() {
 				<div className="aspect-square w-80 max-w-full shrink-0 rounded-full border-2 border-black bg-white shadow-md shadow-black/70">
 					<Sprite
 						loading="eager"
-						className="scale-110"
+						loaderVariant="wobble"
+						imgClassName="scale-110"
 						name={pokemon.name}
 						imgSrc={pokemon.sprite}
 					/>
