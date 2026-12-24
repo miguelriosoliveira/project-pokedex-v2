@@ -80,14 +80,15 @@ describe('PokemonDetails', () => {
 		cleanup();
 	});
 
-	it('reserves space for the hero sprite and loads it eagerly', async () => {
-		renderDetails(threeVariants);
+	it('reserves space for the hero sprite and uses the wobble loader while loading eagerly', async () => {
+		const { container } = renderDetails(threeVariants);
 
 		const [heroSprite] = await screen.findAllByRole('img', { name: 'Tyrogue' });
 		expect(heroSprite).toHaveAttribute('loading', 'eager');
 		expect(heroSprite).toHaveAttribute('width', '475');
 		expect(heroSprite).toHaveAttribute('height', '475');
-		expect(heroSprite).toHaveClass('aspect-square', 'w-full');
+		expect(heroSprite).toHaveClass('aspect-square', 'w-full', 'scale-110');
+		expect(container.querySelector('[data-loader="wobble"]')).toBeInTheDocument();
 	});
 
 	it('shows damage taken and dealt sections', async () => {
