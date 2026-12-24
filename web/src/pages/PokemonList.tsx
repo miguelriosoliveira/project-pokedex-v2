@@ -138,7 +138,7 @@ export function PokemonList() {
 			<div className="min-h-0 flex-1 overflow-y-auto" onScroll={handleScroll}>
 				<div className="grid grid-cols-3 gap-2 lg:grid-cols-4 lg:gap-3">
 					{pokemonList.map(pokemon => (
-						<PokemonCard key={pokemon.number} pokemon={pokemon} />
+						<PokemonCard key={pokemon.number} pokemon={pokemon} className="w-full" />
 					))}
 				</div>
 			</div>
