@@ -1,5 +1,8 @@
 # Project Pokédex
 
+[![Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=miguelriosoliveira_project-pokedex-v2&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=miguelriosoliveira_project-pokedex-v2)
+[![Coverage](https://sonarcloud.io/api/project_badges/measure?project=miguelriosoliveira_project-pokedex-v2&metric=coverage)](https://sonarcloud.io/summary/new_code?id=miguelriosoliveira_project-pokedex-v2)
+
 A personal Pokédex you can browse by generation or search across the whole catalog. Data comes from [PokéAPI](https://pokeapi.co/), lives in MongoDB, and is served by a small Express API to a React app.
 
 **Live app:** [project-pokedex.vercel.app](https://project-pokedex.vercel.app)
