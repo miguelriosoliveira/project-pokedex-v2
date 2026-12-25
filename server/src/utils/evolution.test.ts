@@ -1,6 +1,10 @@
 import { splitEvolutionBranches } from './evolution';
 
 describe('splitEvolutionBranches', () => {
+	it('returns empty branches for an empty input', () => {
+		expect(splitEvolutionBranches([])).toEqual({ common: [], variants: [] });
+	});
+
 	it('keeps a linear chain in common', () => {
 		expect(splitEvolutionBranches([['charmander', 'charmeleon', 'charizard']])).toEqual({
 			common: ['charmander', 'charmeleon', 'charizard'],

@@ -22,6 +22,27 @@ describe('getTypeMatchups', () => {
 			no_damage_to: ['ghost'],
 		});
 	});
+
+	it('sorts every matchup bucket alphabetically', () => {
+		const type = createType({
+			name: 'test',
+			double_damage_from: ['water', 'fire'],
+			half_damage_from: ['ground', 'electric'],
+			no_damage_from: ['ghost', 'flying'],
+			double_damage_to: ['psychic', 'dark'],
+			half_damage_to: ['steel', 'rock'],
+			no_damage_to: ['normal', 'fairy'],
+		});
+
+		expect(getTypeMatchups([type])).toEqual({
+			double_damage_from: ['fire', 'water'],
+			half_damage_from: ['electric', 'ground'],
+			no_damage_from: ['flying', 'ghost'],
+			double_damage_to: ['dark', 'psychic'],
+			half_damage_to: ['rock', 'steel'],
+			no_damage_to: ['fairy', 'normal'],
+		});
+	});
 });
 
 describe('getWeaknesses', () => {
