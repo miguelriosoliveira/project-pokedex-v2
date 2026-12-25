@@ -43,6 +43,13 @@ describe('getTypeMatchups', () => {
 			no_damage_to: ['fairy', 'normal'],
 		});
 	});
+
+	it('uses neutral outgoing damage when another type has an offensive relation', () => {
+		const neutral = createType({ name: 'neutral' });
+		const fire = createType({ name: 'fire', double_damage_to: ['grass'] });
+
+		expect(getTypeMatchups([neutral, fire]).double_damage_to).toEqual(['grass']);
+	});
 });
 
 describe('getWeaknesses', () => {
@@ -74,5 +81,20 @@ describe('getWeaknesses', () => {
 		});
 
 		expect(getWeaknesses([grass, poison])).toEqual(['fire', 'flying', 'ice', 'psychic']);
+	});
+
+	it('omits neutral matchups from every bucket', () => {
+		const weakDefender = createType({
+			name: 'flying',
+			double_damage_from: ['rock'],
+			half_damage_from: ['fighting'],
+		});
+		const resistantDefender = createType({
+			name: 'ground',
+			double_damage_from: ['water'],
+			half_damage_from: ['poison', 'rock'],
+		});
+
+		expect(getWeaknesses([weakDefender, resistantDefender])).toEqual(['water']);
 	});
 });

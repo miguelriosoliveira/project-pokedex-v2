@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -29,11 +29,19 @@ function renderHomeRoute() {
 				loader: homeLoader,
 				element: <Home />,
 			},
+			{
+				path: '/search',
+				element: <p>Search route</p>,
+			},
+			{
+				path: '/:generationName',
+				element: <p>Generation route</p>,
+			},
 		],
 		{ initialEntries: ['/'] },
 	);
 
-	return render(<RouterProvider router={router} />);
+	return { ...render(<RouterProvider router={router} />), router };
 }
 
 describe('Home route', () => {
@@ -89,5 +97,38 @@ describe('Home route', () => {
 
 		expect(await screen.findByText(/our servers are in maintenance time/i)).toBeInTheDocument();
 		expect(screen.queryByText(/something unexpected happening/i)).not.toBeInTheDocument();
+	});
+
+	it('navigates to the global search', async () => {
+		mockGet.mockResolvedValue({
+			data: [],
+			status: 200,
+			headers: { 'content-type': 'application/json' },
+		});
+		renderHomeRoute();
+
+		fireEvent.click(await screen.findByRole('button', { name: 'SEARCH ALL' }));
+
+		expect(await screen.findByText('Search route')).toBeInTheDocument();
+	});
+
+	it('navigates to a generation from its card', async () => {
+		mockGet.mockResolvedValue({
+			data: [
+				{
+					name: 'generation-i',
+					display_name: 'Generation I',
+					region: 'kanto',
+					starters: [],
+				},
+			],
+			status: 200,
+			headers: { 'content-type': 'application/json' },
+		});
+		const { router } = renderHomeRoute();
+
+		fireEvent.click(await screen.findByRole('button', { name: /Generation I/ }));
+
+		await waitFor(() => expect(router.state.location.pathname).toBe('/generation-i'));
 	});
 });

@@ -28,3 +28,12 @@ describe('CORS', () => {
 		expect(response.headers['access-control-allow-origin']).toBeUndefined();
 	});
 });
+
+describe('routes', () => {
+	it('returns the service greeting', async () => {
+		const response = await request.get('/');
+
+		expect(response.statusCode).toBe(200);
+		expect(response.text).toBe('Hello World!');
+	});
+});
