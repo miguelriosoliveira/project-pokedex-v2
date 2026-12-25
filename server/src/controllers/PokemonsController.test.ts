@@ -1,6 +1,6 @@
 import { StatusCodes } from 'http-status-codes';
 import type { Mongoose } from 'mongoose';
-import supertest from 'supertest';
+import supertest, { type Response } from 'supertest';
 
 import { app } from '../app';
 import { TOTAL_ITEMS_HEADER } from '../config/constants';
@@ -10,6 +10,61 @@ import { createFakeDb } from '../utils/tests';
 
 const request = supertest(app);
 let dbInstance: Mongoose;
+
+function createPokemon(
+	number: number,
+	name: string,
+	types: string[],
+	details: { generation?: string; evolutionChain?: string[][] } = {},
+) {
+	return {
+		number,
+		name,
+		display_name: name.replace(/^./, character => character.toUpperCase()),
+		types,
+		sprite: `path/to/${name}/sprite.png`,
+		...(details.generation ? { generation: details.generation } : {}),
+		...(details.evolutionChain ? { evolution_chain: details.evolutionChain } : {}),
+	};
+}
+
+type PokemonFixture = ReturnType<typeof createPokemon>;
+
+const bulbasaur = createPokemon(1, 'bulbasaur', ['grass', 'poison']);
+const ivysaur = createPokemon(2, 'ivysaur', ['grass', 'poison']);
+const charmander = createPokemon(4, 'charmander', ['fire']);
+const squirtle = createPokemon(7, 'squirtle', ['water']);
+
+async function seedPokemons(pokemons: PokemonFixture[]) {
+	await Pokemon.insertMany(pokemons);
+}
+
+function listItem(pokemon: PokemonFixture) {
+	return {
+		number: pokemon.number,
+		display_name: pokemon.display_name,
+		types: pokemon.types,
+		sprite: pokemon.sprite,
+	};
+}
+
+function expectPokemonPage(response: Response, pokemons: PokemonFixture[], total: number) {
+	expect(response.statusCode).toBe(StatusCodes.OK);
+	expect(response.headers[TOTAL_ITEMS_HEADER]).toBe(String(total));
+	expect(response.body).toStrictEqual(pokemons.map(listItem));
+}
+
+function expectEvolutionNames(response: Response, common: string[], variants: string[][]) {
+	expect(response.statusCode).toBe(StatusCodes.OK);
+	expect(
+		response.body.evolution_chain.common.map((pokemon: { name: string }) => pokemon.name),
+	).toEqual(common);
+	expect(
+		response.body.evolution_chain.variant.map((branch: Array<{ name: string }>) =>
+			branch.map(pokemon => pokemon.name),
+		),
+	).toEqual(variants);
+}
 
 beforeAll(async () => {
 	const fakeDb = await createFakeDb();
@@ -23,337 +78,74 @@ beforeEach(async () => {
 describe('PokemonsController', () => {
 	describe('#getAll', () => {
 		it('should return a page of pokemons sorted by number', async () => {
-			// Arrange
-			await Pokemon.insertMany([
-				{
-					number: 4,
-					name: 'charmander',
-					display_name: 'Charmander',
-					types: ['fire'],
-					sprite: 'path/to/charmander/sprite.png',
-				},
-				{
-					number: 7,
-					name: 'squirtle',
-					display_name: 'Squirtle',
-					types: ['water'],
-					sprite: 'path/to/squirtle/sprite.png',
-				},
-				{
-					number: 1,
-					name: 'bulbasaur',
-					display_name: 'Bulbasaur',
-					types: ['grass', 'poison'],
-					sprite: 'path/to/bulbasaur/sprite.png',
-				},
-			]);
+			await seedPokemons([charmander, squirtle, bulbasaur]);
 
-			// Act
 			const response = await request.get('/pokemon');
 
-			// Assert
-			expect(response.statusCode).toBe(StatusCodes.OK);
-			expect(response.headers[TOTAL_ITEMS_HEADER]).toBe('3');
-			expect(response.body).toStrictEqual([
-				{
-					number: 1,
-					display_name: 'Bulbasaur',
-					types: ['grass', 'poison'],
-					sprite: 'path/to/bulbasaur/sprite.png',
-				},
-				{
-					number: 4,
-					display_name: 'Charmander',
-					types: ['fire'],
-					sprite: 'path/to/charmander/sprite.png',
-				},
-				{
-					number: 7,
-					display_name: 'Squirtle',
-					types: ['water'],
-					sprite: 'path/to/squirtle/sprite.png',
-				},
-			]);
+			expectPokemonPage(response, [bulbasaur, charmander, squirtle], 3);
 		});
 
 		it('should return a page of pokemons of a generation that is not in the hardcoded list', async () => {
-			await Pokemon.insertMany([
-				{
-					number: 1000,
-					name: 'foo',
-					display_name: 'Foo',
-					types: ['normal'],
-					sprite: 'path/to/foo/sprite.png',
-					generation: 'generation-x',
-				},
-				{
-					number: 1,
-					name: 'bulbasaur',
-					display_name: 'Bulbasaur',
-					types: ['grass', 'poison'],
-					sprite: 'path/to/bulbasaur/sprite.png',
-					generation: 'generation-i',
-				},
-			]);
+			const foo = createPokemon(1000, 'foo', ['normal'], {
+				generation: 'generation-x',
+			});
+			const firstGenerationBulbasaur = createPokemon(1, 'bulbasaur', ['grass', 'poison'], {
+				generation: 'generation-i',
+			});
+			await seedPokemons([foo, firstGenerationBulbasaur]);
 
 			const response = await request.get('/pokemon').query({ generation: 'generation-x' });
 
-			expect(response.statusCode).toBe(StatusCodes.OK);
-			expect(response.headers[TOTAL_ITEMS_HEADER]).toBe('1');
-			expect(response.body).toStrictEqual([
-				{
-					number: 1000,
-					display_name: 'Foo',
-					types: ['normal'],
-					sprite: 'path/to/foo/sprite.png',
-				},
-			]);
+			expectPokemonPage(response, [foo], 1);
 		});
 
 		it('should return a page of pokemons of a generation', async () => {
-			// Arrange
-			await Pokemon.insertMany([
-				{
-					number: 252,
-					name: 'treecko',
-					display_name: 'Treecko',
-					types: ['grass'],
-					sprite: 'path/to/treecko/sprite.png',
-					generation: 'generation-iii',
-				},
-				{
-					number: 152,
-					name: 'chikorita',
-					display_name: 'Chikorita',
-					types: ['grass'],
-					sprite: 'path/to/chikorita/sprite.png',
-					generation: 'generation-ii',
-				},
-				{
-					number: 1,
-					name: 'bulbasaur',
-					display_name: 'Bulbasaur',
-					types: ['grass', 'poison'],
-					sprite: 'path/to/bulbasaur/sprite.png',
-					generation: 'generation-i',
-				},
-			]);
+			const treecko = createPokemon(252, 'treecko', ['grass'], {
+				generation: 'generation-iii',
+			});
+			const chikorita = createPokemon(152, 'chikorita', ['grass'], {
+				generation: 'generation-ii',
+			});
+			const firstGenerationBulbasaur = createPokemon(1, 'bulbasaur', ['grass', 'poison'], {
+				generation: 'generation-i',
+			});
+			await seedPokemons([treecko, chikorita, firstGenerationBulbasaur]);
 
-			// Act
 			const response = await request.get('/pokemon').query({ generation: 'generation-ii' });
 
-			// Assert
-			expect(response.statusCode).toBe(StatusCodes.OK);
-			expect(response.headers[TOTAL_ITEMS_HEADER]).toBe('1');
-			expect(response.body).toStrictEqual([
-				{
-					number: 152,
-					display_name: 'Chikorita',
-					types: ['grass'],
-					sprite: 'path/to/chikorita/sprite.png',
-				},
-			]);
+			expectPokemonPage(response, [chikorita], 1);
 		});
 
 		it('should return a page of pokemons of a type set', async () => {
-			// Arrange
-			await Pokemon.insertMany([
-				{
-					number: 4,
-					name: 'charmander',
-					display_name: 'Charmander',
-					types: ['fire'],
-					sprite: 'path/to/charmander/sprite.png',
-				},
-				{
-					number: 7,
-					name: 'squirtle',
-					display_name: 'Squirtle',
-					types: ['water'],
-					sprite: 'path/to/squirtle/sprite.png',
-				},
-				{
-					number: 1,
-					name: 'bulbasaur',
-					display_name: 'Bulbasaur',
-					types: ['grass', 'poison'],
-					sprite: 'path/to/bulbasaur/sprite.png',
-				},
-			]);
+			await seedPokemons([charmander, squirtle, bulbasaur]);
 
-			// Act
 			const response = await request.get('/pokemon').query({ 'types[]': ['water'] });
 
-			// Assert
-			expect(response.statusCode).toBe(StatusCodes.OK);
-			expect(response.headers[TOTAL_ITEMS_HEADER]).toBe('1');
-			expect(response.body).toStrictEqual([
-				{
-					number: 7,
-					display_name: 'Squirtle',
-					types: ['water'],
-					sprite: 'path/to/squirtle/sprite.png',
-				},
-			]);
+			expectPokemonPage(response, [squirtle], 1);
 		});
 
 		it('should return a page of pokemons containing a piece of the name', async () => {
-			// Arrange
-			await Pokemon.insertMany([
-				{
-					number: 4,
-					name: 'charmander',
-					display_name: 'Charmander',
-					types: ['fire'],
-					sprite: 'path/to/charmander/sprite.png',
-				},
-				{
-					number: 7,
-					name: 'squirtle',
-					display_name: 'Squirtle',
-					types: ['water'],
-					sprite: 'path/to/squirtle/sprite.png',
-				},
-				{
-					number: 2,
-					name: 'ivysaur',
-					display_name: 'Ivysaur',
-					types: ['grass', 'poison'],
-					sprite: 'path/to/ivysaur/sprite.png',
-				},
-				{
-					number: 1,
-					name: 'bulbasaur',
-					display_name: 'Bulbasaur',
-					types: ['grass', 'poison'],
-					sprite: 'path/to/bulbasaur/sprite.png',
-				},
-			]);
+			await seedPokemons([charmander, squirtle, ivysaur, bulbasaur]);
 
-			// Act
 			const response = await request.get('/pokemon').query({ search: 'saur' });
 
-			// Assert
-			expect(response.statusCode).toBe(StatusCodes.OK);
-			expect(response.headers[TOTAL_ITEMS_HEADER]).toBe('2');
-			expect(response.body).toStrictEqual([
-				{
-					number: 1,
-					display_name: 'Bulbasaur',
-					types: ['grass', 'poison'],
-					sprite: 'path/to/bulbasaur/sprite.png',
-				},
-				{
-					number: 2,
-					display_name: 'Ivysaur',
-					types: ['grass', 'poison'],
-					sprite: 'path/to/ivysaur/sprite.png',
-				},
-			]);
+			expectPokemonPage(response, [bulbasaur, ivysaur], 2);
 		});
 
 		it('should return a page of a single pokemon by its number', async () => {
-			// Arrange
-			await Pokemon.insertMany([
-				{
-					number: 4,
-					name: 'charmander',
-					display_name: 'Charmander',
-					types: ['fire'],
-					sprite: 'path/to/charmander/sprite.png',
-				},
-				{
-					number: 7,
-					name: 'squirtle',
-					display_name: 'Squirtle',
-					types: ['water'],
-					sprite: 'path/to/squirtle/sprite.png',
-				},
-				{
-					number: 2,
-					name: 'ivysaur',
-					display_name: 'Ivysaur',
-					types: ['grass', 'poison'],
-					sprite: 'path/to/ivysaur/sprite.png',
-				},
-				{
-					number: 1,
-					name: 'bulbasaur',
-					display_name: 'Bulbasaur',
-					types: ['grass', 'poison'],
-					sprite: 'path/to/bulbasaur/sprite.png',
-				},
-			]);
+			await seedPokemons([charmander, squirtle, ivysaur, bulbasaur]);
 
-			// Act
 			const response = await request.get('/pokemon').query({ search: '2' });
 
-			// Assert
-			expect(response.statusCode).toBe(StatusCodes.OK);
-			expect(response.headers[TOTAL_ITEMS_HEADER]).toBe('1');
-			expect(response.body).toStrictEqual([
-				{
-					number: 2,
-					display_name: 'Ivysaur',
-					types: ['grass', 'poison'],
-					sprite: 'path/to/ivysaur/sprite.png',
-				},
-			]);
+			expectPokemonPage(response, [ivysaur], 1);
 		});
 
 		it('should return the second page of pokemons', async () => {
-			// Arrange
-			await Pokemon.insertMany([
-				{
-					number: 4,
-					name: 'charmander',
-					display_name: 'Charmander',
-					types: ['fire'],
-					sprite: 'path/to/charmander/sprite.png',
-				},
-				{
-					number: 7,
-					name: 'squirtle',
-					display_name: 'Squirtle',
-					types: ['water'],
-					sprite: 'path/to/squirtle/sprite.png',
-				},
-				{
-					number: 2,
-					name: 'ivysaur',
-					display_name: 'Ivysaur',
-					types: ['grass', 'poison'],
-					sprite: 'path/to/ivysaur/sprite.png',
-				},
-				{
-					number: 1,
-					name: 'bulbasaur',
-					display_name: 'Bulbasaur',
-					types: ['grass', 'poison'],
-					sprite: 'path/to/bulbasaur/sprite.png',
-				},
-			]);
+			await seedPokemons([charmander, squirtle, ivysaur, bulbasaur]);
 
-			// Act
 			const response = await request.get('/pokemon').query({ page: 2, page_size: 2 });
 
-			// Assert
-			expect(response.statusCode).toBe(StatusCodes.OK);
-			expect(response.headers[TOTAL_ITEMS_HEADER]).toBe('4');
-			expect(response.body).toStrictEqual([
-				{
-					number: 4,
-					display_name: 'Charmander',
-					types: ['fire'],
-					sprite: 'path/to/charmander/sprite.png',
-				},
-				{
-					number: 7,
-					display_name: 'Squirtle',
-					types: ['water'],
-					sprite: 'path/to/squirtle/sprite.png',
-				},
-			]);
+			expectPokemonPage(response, [charmander, squirtle], 4);
 		});
 
 		it('should fail when page is invalid', async () => {
@@ -375,44 +167,15 @@ describe('PokemonsController', () => {
 				['charcadet', 'armarouge'],
 				['charcadet', 'ceruledge'],
 			];
-			await Pokemon.insertMany([
-				{
-					number: 935,
-					name: 'charcadet',
-					display_name: 'Charcadet',
-					types: ['fire'],
-					sprite: 'path/to/charcadet/sprite.png',
-					evolution_chain: evolutionChain,
-				},
-				{
-					number: 936,
-					name: 'armarouge',
-					display_name: 'Armarouge',
-					types: ['fire', 'psychic'],
-					sprite: 'path/to/armarouge/sprite.png',
-					evolution_chain: evolutionChain,
-				},
-				{
-					number: 937,
-					name: 'ceruledge',
-					display_name: 'Ceruledge',
-					types: ['fire', 'ghost'],
-					sprite: 'path/to/ceruledge/sprite.png',
-					evolution_chain: evolutionChain,
-				},
+			await seedPokemons([
+				createPokemon(935, 'charcadet', ['fire'], { evolutionChain }),
+				createPokemon(936, 'armarouge', ['fire', 'psychic'], { evolutionChain }),
+				createPokemon(937, 'ceruledge', ['fire', 'ghost'], { evolutionChain }),
 			]);
 
 			const response = await request.get('/pokemon/935');
 
-			expect(response.statusCode).toBe(StatusCodes.OK);
-			expect(
-				response.body.evolution_chain.common.map((pokemon: { name: string }) => pokemon.name),
-			).toEqual(['charcadet']);
-			expect(
-				response.body.evolution_chain.variant.map((branch: Array<{ name: string }>) =>
-					branch.map(pokemon => pokemon.name),
-				),
-			).toEqual([['armarouge'], ['ceruledge']]);
+			expectEvolutionNames(response, ['charcadet'], [['armarouge'], ['ceruledge']]);
 		});
 
 		it('should keep each branched evolution path together', async () => {
@@ -420,63 +183,24 @@ describe('PokemonsController', () => {
 				['wurmple', 'silcoon', 'beautifly'],
 				['wurmple', 'cascoon', 'dustox'],
 			];
-			await Pokemon.insertMany([
-				{
-					number: 265,
-					name: 'wurmple',
-					display_name: 'Wurmple',
-					types: ['bug'],
-					sprite: 'path/to/wurmple/sprite.png',
-					evolution_chain: evolutionChain,
-				},
-				{
-					number: 266,
-					name: 'silcoon',
-					display_name: 'Silcoon',
-					types: ['bug'],
-					sprite: 'path/to/silcoon/sprite.png',
-					evolution_chain: evolutionChain,
-				},
-				{
-					number: 267,
-					name: 'beautifly',
-					display_name: 'Beautifly',
-					types: ['bug', 'flying'],
-					sprite: 'path/to/beautifly/sprite.png',
-					evolution_chain: evolutionChain,
-				},
-				{
-					number: 268,
-					name: 'cascoon',
-					display_name: 'Cascoon',
-					types: ['bug'],
-					sprite: 'path/to/cascoon/sprite.png',
-					evolution_chain: evolutionChain,
-				},
-				{
-					number: 269,
-					name: 'dustox',
-					display_name: 'Dustox',
-					types: ['bug', 'poison'],
-					sprite: 'path/to/dustox/sprite.png',
-					evolution_chain: evolutionChain,
-				},
+			await seedPokemons([
+				createPokemon(265, 'wurmple', ['bug'], { evolutionChain }),
+				createPokemon(266, 'silcoon', ['bug'], { evolutionChain }),
+				createPokemon(267, 'beautifly', ['bug', 'flying'], { evolutionChain }),
+				createPokemon(268, 'cascoon', ['bug'], { evolutionChain }),
+				createPokemon(269, 'dustox', ['bug', 'poison'], { evolutionChain }),
 			]);
 
 			const response = await request.get('/pokemon/265');
 
-			expect(response.statusCode).toBe(StatusCodes.OK);
-			expect(
-				response.body.evolution_chain.common.map((pokemon: { name: string }) => pokemon.name),
-			).toEqual(['wurmple']);
-			expect(
-				response.body.evolution_chain.variant.map((branch: Array<{ name: string }>) =>
-					branch.map(pokemon => pokemon.name),
-				),
-			).toEqual([
-				['silcoon', 'beautifly'],
-				['cascoon', 'dustox'],
-			]);
+			expectEvolutionNames(
+				response,
+				['wurmple'],
+				[
+					['silcoon', 'beautifly'],
+					['cascoon', 'dustox'],
+				],
+			);
 		});
 	});
 });

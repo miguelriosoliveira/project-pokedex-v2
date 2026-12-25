@@ -5,8 +5,8 @@ import type { Type } from '../services';
 import { TypeButton } from './TypeButton';
 
 interface Props {
-	title: ReactNode;
-	types: Type[];
+	readonly title: ReactNode;
+	readonly types: Type[];
 }
 
 export function TypesCard({ title, types }: Props) {

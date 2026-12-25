@@ -9,10 +9,10 @@ import { Sprite } from './Sprite';
 import { TYPES_STYLE_MAP } from './typesStyleMap';
 
 interface PokemonCardProps extends ButtonProps {
-	pokemon: Pokemon;
+	readonly pokemon: Pokemon;
 }
 
-export function PokemonCard({ pokemon, className, ...props }: PokemonCardProps) {
+export function PokemonCard({ pokemon, className, ...props }: Readonly<PokemonCardProps>) {
 	const navigate = useNavigate();
 
 	return (

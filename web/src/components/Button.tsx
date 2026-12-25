@@ -3,7 +3,7 @@ import type { HTMLAttributes } from 'react';
 
 export type ButtonProps = HTMLAttributes<HTMLButtonElement>;
 
-export function Button({ children, className, ...props }: ButtonProps) {
+export function Button({ children, className, ...props }: Readonly<ButtonProps>) {
 	return (
 		<button
 			type="button"

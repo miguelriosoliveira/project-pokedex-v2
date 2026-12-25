@@ -14,11 +14,14 @@
 		"dev": "pnpm -r --parallel dev",
 		"lint": "pnpm -r --parallel lint",
 		"test": "pnpm -r --parallel test",
+		"test:cov": "pnpm -r --parallel test:cov",
+		"sonar:scan": "sonar-scanner-npm",
 		"prepare": "husky"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.6.11",
 		"@miguelriosoliveira/shared-configs": "github:miguelriosoliveira/shared-configs",
+		"@sonar/scan": "5.1.0",
 		"husky": "^9.1.7",
 		"lint-staged": "^17.7.0",
 		"typescript": "^7.1.2"

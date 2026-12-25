@@ -71,9 +71,7 @@ interface GenerationData extends Generation {
 	starters: StarterIds;
 }
 
-async function mapGenerationsToDb(
-	apiGenerationsData: Array<GenerationData>,
-): Promise<GenerationSchema[]> {
+function mapGenerationsToDb(apiGenerationsData: Array<GenerationData>): GenerationSchema[] {
 	return apiGenerationsData.map(({ name, id, main_region, starters }) => ({
 		name,
 		number: id,
@@ -99,7 +97,7 @@ async function getTypes() {
 	);
 }
 
-async function mapTypesToDb(apiTypesData: Type[]): Promise<TypeSchema[]> {
+function mapTypesToDb(apiTypesData: Type[]): TypeSchema[] {
 	return apiTypesData.map(({ name, damage_relations }) => ({
 		name,
 
@@ -150,7 +148,7 @@ async function getPokemonsPage(offset = 0): Promise<ApiPokemonData[]> {
 		speciesMissingEvolutionChain.map(({ name, id, evolution_chain }) =>
 			evolution_chain
 				? P.evolution.getEvolutionChainById(getIdFromUrl(evolution_chain.url))
-				: new Promise(resolve => resolve(createFakeEvolutionChain({ name, number: id }))),
+				: Promise.resolve(createFakeEvolutionChain({ name, number: id })),
 		),
 	);
 
@@ -175,7 +173,7 @@ async function getPokemons() {
 	return results.flat();
 }
 
-async function mapPokemonsToDb(apiPokemonData: ApiPokemonData[]): Promise<PokemonSchema[]> {
+function mapPokemonsToDb(apiPokemonData: ApiPokemonData[]): PokemonSchema[] {
 	return apiPokemonData.map(
 		({
 			id,
@@ -215,11 +213,9 @@ async function populateDb() {
 	const apiTypesData = await getTypes();
 	const apiGenerationsData = await getGenerations();
 	const apiPokemonData = await getPokemons();
-	const [generations, types, pokemons] = await Promise.all([
-		mapGenerationsToDb(apiGenerationsData),
-		mapTypesToDb(apiTypesData),
-		mapPokemonsToDb(apiPokemonData),
-	]);
+	const generations = mapGenerationsToDb(apiGenerationsData);
+	const types = mapTypesToDb(apiTypesData);
+	const pokemons = mapPokemonsToDb(apiPokemonData);
 	await Promise.all([saveGenerations(generations), saveTypes(types), savePokemons(pokemons)]);
 }
 

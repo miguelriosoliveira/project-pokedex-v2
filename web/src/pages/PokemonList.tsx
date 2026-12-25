@@ -1,5 +1,5 @@
 import classnames from 'classnames';
-import { type ChangeEvent, type FormEvent, type UIEvent, useCallback, useState } from 'react';
+import { type ChangeEvent, type SubmitEvent, type UIEvent, useCallback, useState } from 'react';
 import { FiArrowLeft, FiSearch } from 'react-icons/fi';
 import { type LoaderFunctionArgs, useLoaderData, useNavigate, useParams } from 'react-router-dom';
 
@@ -57,10 +57,10 @@ export function PokemonList() {
 		[generation],
 	);
 
-	function handleSubmit(event: FormEvent) {
+	function handleSubmit(event: SubmitEvent<HTMLFormElement>) {
 		event.preventDefault();
 		clearTimeout(typingTimeout);
-		loadPokemonList({ search_: search, types_: selectedTypes, reset: true });
+		void loadPokemonList({ search_: search, types_: selectedTypes, reset: true });
 	}
 
 	function onChangeSearch({ target: { value: newSearch } }: ChangeEvent<HTMLInputElement>) {
@@ -68,7 +68,7 @@ export function PokemonList() {
 			clearTimeout(typingTimeout);
 		}
 		typingTimeout = setTimeout(
-			() => loadPokemonList({ search_: newSearch, types_: selectedTypes, reset: true }),
+			() => void loadPokemonList({ search_: newSearch, types_: selectedTypes, reset: true }),
 			500,
 		);
 		setSearch(newSearch);
@@ -82,7 +82,7 @@ export function PokemonList() {
 			newSelectedTypes.push(type);
 		}
 		setSelectedTypes(newSelectedTypes);
-		loadPokemonList({ search_: search, types_: newSelectedTypes, reset: true });
+		void loadPokemonList({ search_: search, types_: newSelectedTypes, reset: true });
 	}
 
 	function handleScroll({ currentTarget: element }: UIEvent<HTMLElement>) {
@@ -90,7 +90,7 @@ export function PokemonList() {
 			return;
 		}
 		if (element.scrollHeight - element.scrollTop - element.clientHeight < 200) {
-			loadPokemonList({ search_: search, types_: selectedTypes, page_: page + 1 });
+			void loadPokemonList({ search_: search, types_: selectedTypes, page_: page + 1 });
 		}
 	}
 

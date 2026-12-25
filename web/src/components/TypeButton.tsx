@@ -6,10 +6,10 @@ import { Button, type ButtonProps } from './Button';
 import { TYPES_STYLE_MAP } from './typesStyleMap';
 
 interface Props extends ButtonProps {
-	children: Type;
+	readonly children: Type;
 }
 
-export function TypeButton({ children: type, className, ...props }: Props) {
+export function TypeButton({ children: type, className, ...props }: Readonly<Props>) {
 	return (
 		<Button
 			key={type}

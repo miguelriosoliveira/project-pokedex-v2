@@ -51,9 +51,9 @@ function sortIntoBuckets(entries: Array<[string, number]>) {
 	}
 
 	return {
-		double: double.sort(),
-		half: half.sort(),
-		none: none.sort(),
+		double: double.toSorted((left, right) => left.localeCompare(right)),
+		half: half.toSorted((left, right) => left.localeCompare(right)),
+		none: none.toSorted((left, right) => left.localeCompare(right)),
 	};
 }
 

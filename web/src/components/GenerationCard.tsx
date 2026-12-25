@@ -7,7 +7,7 @@ import type { Generation } from '../services';
 import { Sprite } from './Sprite';
 
 interface Props {
-	generation: Generation;
+	readonly generation: Generation;
 }
 
 export function GenerationCard({ generation }: Props) {

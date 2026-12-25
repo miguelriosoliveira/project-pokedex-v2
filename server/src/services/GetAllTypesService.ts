@@ -2,7 +2,7 @@ import { IGNORED_TYPES } from '../config/constants';
 import type { TypesRepository } from '../repositories';
 
 export class GetAllTypesService {
-	constructor(private typesRepository: TypesRepository) {}
+	constructor(private readonly typesRepository: TypesRepository) {}
 
 	public async execute() {
 		const types = await this.typesRepository.findMany();

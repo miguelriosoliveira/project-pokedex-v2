@@ -8,12 +8,18 @@ export function splitEvolutionBranches(chains: string[][]): {
 		return { common: [], variants: [] };
 	}
 
-	if (chains.length === 1) {
-		return { common: chains[0], variants: [] };
+	const [firstChain, ...remainingChains] = chains;
+	if (!firstChain) {
+		return { common: [], variants: [] };
 	}
 
-	const common = chains.reduce((intersection, chain) =>
-		intersection.filter(name => chain.includes(name)),
+	if (remainingChains.length === 0) {
+		return { common: firstChain, variants: [] };
+	}
+
+	const common = remainingChains.reduce(
+		(intersection, chain) => intersection.filter(name => chain.includes(name)),
+		firstChain,
 	);
 	const variants = chains.map(chain => chain.filter(name => !common.includes(name)));
 

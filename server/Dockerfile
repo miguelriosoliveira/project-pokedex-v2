@@ -12,7 +12,7 @@ FROM base AS build
 
 # Install packages needed to build node modules
 RUN apt-get update -qq && \
-    apt-get install -y build-essential pkg-config python-is-python3
+    apt-get install -y --no-install-recommends build-essential pkg-config python-is-python3
 
 # Workspace manifests first so dependency installs stay cached
 COPY --link package.json pnpm-lock.yaml pnpm-workspace.yaml ./
@@ -38,7 +38,9 @@ FROM base
 ENV NODE_ENV="production"
 
 # Copy built application
-COPY --from=build /app/deploy /app
+COPY --chown=node:node --from=build /app/deploy /app
+
+USER node
 
 # Start the server by default, this can be overwritten at runtime
 EXPOSE 3000

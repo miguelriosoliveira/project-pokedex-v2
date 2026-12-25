@@ -34,4 +34,17 @@ describe('splitEvolutionBranches', () => {
 			],
 		});
 	});
+
+	it('keeps a common path shared by more than two branches', () => {
+		expect(
+			splitEvolutionBranches([
+				['eevee', 'vaporeon'],
+				['eevee', 'jolteon'],
+				['eevee', 'flareon'],
+			]),
+		).toEqual({
+			common: ['eevee'],
+			variants: [['vaporeon'], ['jolteon'], ['flareon']],
+		});
+	});
 });
