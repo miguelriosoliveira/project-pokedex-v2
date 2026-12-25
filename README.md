@@ -13,13 +13,13 @@ A personal Pokédex you can browse by generation or search across the whole cata
 
 ## Stack
 
-| | |
-| --- | --- |
-| App | React 19, Vite, Tailwind CSS 4, React Router |
-| API | Express 5, Zod, Mongoose |
-| Data | MongoDB, PokéAPI via `pokenode-ts` |
+|         |                                              |
+| ------- | -------------------------------------------- |
+| App     | React 19, Vite, Tailwind CSS 4, React Router |
+| API     | Express 5, Zod, Mongoose                     |
+| Data    | MongoDB, PokéAPI via `pokenode-ts`           |
 | Tooling | pnpm workspaces, TypeScript 7, Biome, Vitest |
-| Hosting | Vercel (`web/`), Fly.io (`server/`) |
+| Hosting | Vercel (`web/`), Fly.io (`server/`)          |
 
 ## Requirements
 
@@ -60,13 +60,19 @@ pnpm dev
 
 ## Scripts
 
-| Command | What it does |
-| --- | --- |
-| `pnpm dev` | API + web in parallel |
-| `pnpm server` / `pnpm web` | One side only |
-| `pnpm --filter @project-pokedex/server db:populate` | Refresh the catalog from PokéAPI |
-| `pnpm test` | Vitest in both packages |
-| `pnpm lint` | Biome |
+| Command                                             | What it does                                    |
+| --------------------------------------------------- | ----------------------------------------------- |
+| `pnpm dev`                                          | API + web in parallel                           |
+| `pnpm server` / `pnpm web`                          | One side only                                   |
+| `pnpm --filter @project-pokedex/server db:populate` | Refresh the catalog from PokéAPI                |
+| `pnpm test`                                         | Vitest in both packages                         |
+| `pnpm test:cov`                                     | Vitest with LCOV coverage in both packages      |
+| `pnpm lint`                                         | Biome                                           |
+| `pnpm sonar:scan`                                   | Analyze the local checkout with SonarQube Cloud |
+
+The SonarQube workflow runs after the coverage tests and authenticates with
+GitHub OIDC, so no `SONAR_TOKEN` repository secret is needed. The SonarCloud
+project must use CI-based analysis rather than Automatic Analysis.
 
 Populate reads `server/.env` when that file exists. In CI it uses `PORT` and `MONGO_URL` from the environment. The URI path is the Mongo database name. This project uses `pokedex`:
 
@@ -78,12 +84,12 @@ If that path is missing, Mongoose writes to the `test` database instead.
 
 ## API
 
-| Method | Path | Notes |
-| --- | --- | --- |
-| `GET` | `/generations` | Regions, display names, starters |
-| `GET` | `/types` | Type names (stellar / unknown / shadow omitted) |
-| `GET` | `/pokemon` | `generation`, `search`, `types`, `page`, `page_size` |
-| `GET` | `/pokemon/:number` | Details, matchups, evolution branches |
+| Method | Path               | Notes                                                |
+| ------ | ------------------ | ---------------------------------------------------- |
+| `GET`  | `/generations`     | Regions, display names, starters                     |
+| `GET`  | `/types`           | Type names (stellar / unknown / shadow omitted)      |
+| `GET`  | `/pokemon`         | `generation`, `search`, `types`, `page`, `page_size` |
+| `GET`  | `/pokemon/:number` | Details, matchups, evolution branches                |
 
 ## Catalog sync
 

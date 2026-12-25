@@ -1,7 +1,7 @@
 import type { PokemonsRepository } from '../repositories';
 
 export class GetPokemonsByNamesService {
-	constructor(private pokemonsRepository: PokemonsRepository) {}
+	constructor(private readonly pokemonsRepository: PokemonsRepository) {}
 
 	public async execute(names: string[]) {
 		const pokemons = await this.pokemonsRepository.findManyByNames(names);

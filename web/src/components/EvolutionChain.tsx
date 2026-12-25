@@ -6,8 +6,8 @@ import type { Pokemon } from '../services';
 import { PokemonCard } from './PokemonCard';
 
 interface Props {
-	common: Pokemon[];
-	variants: Pokemon[][];
+	readonly common: Pokemon[];
+	readonly variants: Pokemon[][];
 }
 
 const cardClass = 'w-44 shrink-0';
@@ -21,7 +21,7 @@ function ForkConnector() {
 	);
 }
 
-function Branch({ pokemons }: { pokemons: Pokemon[] }) {
+function Branch({ pokemons }: Readonly<{ pokemons: Pokemon[] }>) {
 	return (
 		<div className="flex items-center">
 			{pokemons.map((poke, index) => (

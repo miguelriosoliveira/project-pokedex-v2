@@ -4,7 +4,7 @@ import { AppError } from '../errors';
 import type { PokemonsRepository } from '../repositories';
 
 export class GetPokemonByNumberService {
-	constructor(private pokemonsRepository: PokemonsRepository) {}
+	constructor(private readonly pokemonsRepository: PokemonsRepository) {}
 
 	public async execute(number: number) {
 		const pokemon = await this.pokemonsRepository.findByNumber(number);

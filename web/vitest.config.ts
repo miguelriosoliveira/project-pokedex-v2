@@ -7,5 +7,17 @@ export default defineConfig({
 		environment: 'jsdom',
 		setupFiles: ['./src/test/setup.ts'],
 		include: ['src/**/*.test.ts', 'src/**/*.test.tsx'],
+		coverage: {
+			provider: 'v8',
+			include: ['src/**/*.{ts,tsx}'],
+			exclude: [
+				'src/**/*.test.ts',
+				'src/**/*.test.tsx',
+				'src/test/**',
+				'src/@types/**',
+				'src/vite-env.d.ts',
+			],
+			reporter: ['text', 'json', 'html', 'lcov'],
+		},
 	},
 });

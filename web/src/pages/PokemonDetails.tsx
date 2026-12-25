@@ -76,7 +76,7 @@ export function PokemonDetails() {
 	);
 }
 
-function MatchupGroup({ cards }: { cards: Array<[string, Type[]]> }) {
+function MatchupGroup({ cards }: Readonly<{ cards: Array<[string, Type[]]> }>) {
 	return (
 		<div className="grid gap-3">
 			{cards.map(([label, types]) => (

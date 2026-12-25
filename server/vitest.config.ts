@@ -7,6 +7,9 @@ export default defineConfig({
 		clearMocks: true,
 		include: ['src/**/*.test.ts'],
 		coverage: {
+			provider: 'v8',
+			include: ['src/**/*.ts'],
+			exclude: ['src/**/*.test.ts', 'src/utils/tests/**'],
 			reporter: ['text', 'json', 'html', 'lcov'],
 		},
 	},

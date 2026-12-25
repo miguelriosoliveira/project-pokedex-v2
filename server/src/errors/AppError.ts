@@ -4,7 +4,7 @@ interface Props {
 }
 
 export class AppError extends Error {
-	constructor(private props: Props) {
+	constructor(private readonly props: Props) {
 		super(props.message);
 	}
 

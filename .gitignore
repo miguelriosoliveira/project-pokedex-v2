@@ -26,6 +26,9 @@ coverage
 # Vitest reporter output
 .vitest/
 
+# Sonar scanner working directory
+.scannerwork/
+
 # nyc test coverage
 .nyc_output
 
