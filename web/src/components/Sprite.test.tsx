@@ -1,11 +1,12 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { SPRITE_SIZE, Sprite } from './Sprite';
 
 describe('Sprite', () => {
 	afterEach(() => {
 		cleanup();
+		vi.restoreAllMocks();
 	});
 
 	it('reserves square space and shows the minimal pokeball loader until loaded', () => {
@@ -52,6 +53,21 @@ describe('Sprite', () => {
 		expect(container.querySelector('[data-loader="minimal"]')).toBeInTheDocument();
 
 		fireEvent.error(screen.getByRole('img', { name: 'Ivysaur' }));
+		expect(container.querySelector('[data-loader]')).not.toBeInTheDocument();
+	});
+
+	it('recognizes an image that loaded from the browser cache', () => {
+		vi.spyOn(HTMLImageElement.prototype, 'complete', 'get').mockReturnValue(true);
+		vi.spyOn(HTMLImageElement.prototype, 'naturalWidth', 'get').mockReturnValue(475);
+		const { container } = render(<Sprite name="Squirtle" imgSrc="squirtle.png" />);
+
+		expect(screen.getByRole('img', { name: 'Squirtle' })).toHaveClass('opacity-100');
+		expect(container.querySelector('[data-loader]')).not.toBeInTheDocument();
+	});
+
+	it('skips loading UI when the image source is empty', () => {
+		const { container } = render(<Sprite name="Unknown" imgSrc="" />);
+
 		expect(container.querySelector('[data-loader]')).not.toBeInTheDocument();
 	});
 });

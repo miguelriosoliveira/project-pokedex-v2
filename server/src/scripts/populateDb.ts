@@ -137,7 +137,7 @@ function parseEvolutionChain(chainData: ChainLink, resultChain: string[] = []) {
 
 type ApiPokemonData = Pokemon & Replace<PokemonSpecies, { evolution_chain: EvolutionChain }>;
 
-async function getPokemonsPage(offset = 0): Promise<ApiPokemonData[]> {
+async function getPokemonsPage(offset: number): Promise<ApiPokemonData[]> {
 	const { results: speciesList } = await P.pokemon.listPokemonSpecies(offset);
 
 	const speciesMissingEvolutionChain = await Promise.all(

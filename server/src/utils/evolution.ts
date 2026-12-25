@@ -4,10 +4,6 @@ export function splitEvolutionBranches(chains: string[][]): {
 	common: string[];
 	variants: string[][];
 } {
-	if (chains.length === 0) {
-		return { common: [], variants: [] };
-	}
-
 	const [firstChain, ...remainingChains] = chains;
 	if (!firstChain) {
 		return { common: [], variants: [] };

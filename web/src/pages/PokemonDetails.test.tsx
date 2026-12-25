@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from '@testing-library/react';
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { createMemoryRouter, RouterProvider } from 'react-router-dom';
 import { afterEach, describe, expect, it } from 'vitest';
 
@@ -64,15 +64,19 @@ function renderDetails(pokemon: typeof threeVariants) {
 	const router = createMemoryRouter(
 		[
 			{
+				path: '/previous',
+				element: <p>Previous page</p>,
+			},
+			{
 				path: '/pokemon/:pokemonId',
 				loader: () => pokemon,
 				element: <PokemonDetails />,
 			},
 		],
-		{ initialEntries: ['/pokemon/236'] },
+		{ initialEntries: ['/previous', '/pokemon/236'] },
 	);
 
-	return render(<RouterProvider router={router} />);
+	return { ...render(<RouterProvider router={router} />), router };
 }
 
 describe('PokemonDetails', () => {
@@ -218,5 +222,39 @@ describe('PokemonDetails', () => {
 		expect(screen.getByText(/Cascoon/i)).toBeInTheDocument();
 		expect(screen.getByText(/Dustox/i)).toBeInTheDocument();
 		expect(screen.getAllByText(/^or$/i)).toHaveLength(1);
+	});
+
+	it('navigates to a Pokémon card route', async () => {
+		const { router } = renderDetails(threeVariants);
+
+		fireEvent.click(await screen.findByRole('button', { name: /Hitmonlee #106/i }));
+
+		await waitFor(() => expect(router.state.location.pathname).toBe('/pokemon/106'));
+	});
+
+	it('returns to the previous page', async () => {
+		const { router } = renderDetails(threeVariants);
+
+		fireEvent.click(await screen.findByRole('button', { name: /back/i }));
+
+		await waitFor(() => expect(router.state.location.pathname).toBe('/previous'));
+	});
+
+	it('renders nothing when the loader has no Pokémon', async () => {
+		const router = createMemoryRouter(
+			[
+				{
+					path: '/pokemon/:pokemonId',
+					loader: () => null,
+					element: <PokemonDetails />,
+				},
+			],
+			{ initialEntries: ['/pokemon/0'] },
+		);
+
+		const { container } = render(<RouterProvider router={router} />);
+
+		await waitFor(() => expect(router.state.initialized).toBe(true));
+		expect(container).toBeEmptyDOMElement();
 	});
 });

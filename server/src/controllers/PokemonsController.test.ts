@@ -5,7 +5,7 @@ import supertest, { type Response } from 'supertest';
 import { app } from '../app';
 import { TOTAL_ITEMS_HEADER } from '../config/constants';
 import { db } from '../config/database';
-import { Pokemon } from '../models';
+import { Pokemon, Type } from '../models';
 import { createFakeDb } from '../utils/tests';
 
 const request = supertest(app);
@@ -124,6 +124,14 @@ describe('PokemonsController', () => {
 			expectPokemonPage(response, [squirtle], 1);
 		});
 
+		it('accepts a single type query parameter', async () => {
+			await seedPokemons([charmander, squirtle]);
+
+			const response = await request.get('/pokemon').query({ types: 'water' });
+
+			expectPokemonPage(response, [squirtle], 1);
+		});
+
 		it('should return a page of pokemons containing a piece of the name', async () => {
 			await seedPokemons([charmander, squirtle, ivysaur, bulbasaur]);
 
@@ -172,6 +180,7 @@ describe('PokemonsController', () => {
 				createPokemon(936, 'armarouge', ['fire', 'psychic'], { evolutionChain }),
 				createPokemon(937, 'ceruledge', ['fire', 'ghost'], { evolutionChain }),
 			]);
+			await Type.insertMany([{ name: 'fire' }, { name: 'psychic' }, { name: 'ghost' }]);
 
 			const response = await request.get('/pokemon/935');
 

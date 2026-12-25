@@ -1,4 +1,4 @@
-import { splitEvolutionBranches } from './evolution';
+import { createFakeEvolutionChain, splitEvolutionBranches } from './evolution';
 
 describe('splitEvolutionBranches', () => {
 	it('returns empty branches for an empty input', () => {
@@ -9,6 +9,20 @@ describe('splitEvolutionBranches', () => {
 		expect(splitEvolutionBranches([['charmander', 'charmeleon', 'charizard']])).toEqual({
 			common: ['charmander', 'charmeleon', 'charizard'],
 			variants: [],
+		});
+	});
+
+	describe('createFakeEvolutionChain', () => {
+		it('creates an empty evolution chain for a species', () => {
+			expect(createFakeEvolutionChain({ name: 'ditto', number: 132 })).toMatchObject({
+				chain: {
+					evolves_to: [],
+					species: {
+						name: 'ditto',
+						url: 'https://pokeapi.co/api/v2/pokemon-species/132/',
+					},
+				},
+			});
 		});
 	});
 

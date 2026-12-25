@@ -60,15 +60,15 @@ pnpm dev
 
 ## Scripts
 
-| Command                                             | What it does                                    |
-| --------------------------------------------------- | ----------------------------------------------- |
-| `pnpm dev`                                          | API + web in parallel                           |
-| `pnpm server` / `pnpm web`                          | One side only                                   |
-| `pnpm --filter @project-pokedex/server db:populate` | Refresh the catalog from PokéAPI                |
-| `pnpm test`                                         | Vitest in both packages                         |
-| `pnpm test:cov`                                     | Vitest with LCOV coverage in both packages      |
-| `pnpm lint`                                         | Biome                                           |
-| `pnpm sonar:scan`                                   | Analyze the local checkout with SonarQube Cloud |
+| Command                                             | What it does                                                 |
+| --------------------------------------------------- | ------------------------------------------------------------ |
+| `pnpm dev`                                          | API + web in parallel                                        |
+| `pnpm server` / `pnpm web`                          | One side only                                                |
+| `pnpm --filter @project-pokedex/server db:populate` | Refresh the catalog from PokéAPI                             |
+| `pnpm test`                                         | Vitest in both packages                                      |
+| `pnpm test:cov`                                     | Vitest with LCOV and enforced 100% coverage in both packages |
+| `pnpm lint`                                         | Biome                                                        |
+| `pnpm sonar:scan`                                   | Analyze the local checkout with SonarQube Cloud              |
 
 The SonarQube workflow runs after the coverage tests and authenticates with
 GitHub OIDC, so no `SONAR_TOKEN` repository secret is needed. The SonarCloud
